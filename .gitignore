@@ -1,0 +1,6 @@
+node_modules/
+dist/
+coverage/
+.openchamber/
+test-results/
+playwright-report/

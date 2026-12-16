@@ -1,0 +1,878 @@
+/* Battleship — minimal/plain theme (docs/PLAN §8). State is colour + symbol, never colour-only. */
+
+/* :root is Classic. Era blocks below override these same variables so every
+   surface (buttons, cells, panels, water, silhouettes) themes together.
+   Palette values are mirrored in src/themes/eraThemes.ts for card previews. */
+:root {
+  --bg: #f4f4f1;
+  --panel: #ffffff;
+  --surface: #ffffff;
+  --surface-alt: #f0f0ec;
+  --ink: #1c2430;
+  --muted: #5b6572;
+  --border: #c9ced6;
+  --line: #eef0f2;
+  --accent: #2456a6;
+  --accent-ink: #ffffff;
+  --hit: #b3261e;
+  --hit-bg: #fbe9e7;
+  --miss: #6b7280;
+  --miss-bg: #f6f6f3;
+  --sunk-bg: #f3d9d7;
+  --ship-bg: #d7e3f4;
+  --ship-ink: #2456a6;
+  --water-a: #eef3fa;
+  --water-b: #dce8f8;
+  --valid-bg: #dcefe2;
+  --valid-border: #57a773;
+  --invalid-bg: #fbe9e7;
+  --selected-bg: #eaf1fb;
+  --font-display: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --radius: 8px;
+  --grid-gap: 2px;
+}
+
+[data-theme='ancient'] {
+  --bg: #f4ecd8;
+  --panel: #fffaf0;
+  --surface: #fffaf0;
+  --surface-alt: #efe2c6;
+  --ink: #2e2418;
+  --muted: #6b5b43;
+  --border: #cbb891;
+  --line: #e8dcc0;
+  --accent: #7a4b16;
+  --accent-ink: #ffffff;
+  --hit: #9b2c1f;
+  --hit-bg: #f7e2d8;
+  --miss: #6b5b43;
+  --miss-bg: #f2e9d6;
+  --sunk-bg: #ead0b8;
+  --ship-bg: #e7d3ad;
+  --ship-ink: #7a4b16;
+  --water-a: #dbe5d6;
+  --water-b: #c9dac6;
+  --valid-bg: #dce8d0;
+  --valid-border: #4f7a45;
+  --invalid-bg: #f7e2d8;
+  --selected-bg: #f3e4c4;
+  --font-display: Georgia, 'Times New Roman', serif;
+}
+
+[data-theme='medieval'] {
+  --bg: #eef0e6;
+  --panel: #fbfaf4;
+  --surface: #fbfaf4;
+  --surface-alt: #e8ebdd;
+  --ink: #22291f;
+  --muted: #5d6754;
+  --border: #b9c2ad;
+  --line: #e2e7d9;
+  --accent: #3d5a3a;
+  --accent-ink: #ffffff;
+  --hit: #a02d2d;
+  --hit-bg: #f3dddd;
+  --miss: #5d6754;
+  --miss-bg: #eceddf;
+  --sunk-bg: #e3d4c4;
+  --ship-bg: #d8e0cd;
+  --ship-ink: #3d5a3a;
+  --water-a: #d6e2df;
+  --water-b: #c3d6d2;
+  --valid-bg: #d9e7cf;
+  --valid-border: #4a7842;
+  --invalid-bg: #f3dddd;
+  --selected-bg: #e5eddf;
+  --font-display: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+}
+
+[data-theme='wwii'] {
+  --bg: #e8ecef;
+  --panel: #f7f9fa;
+  --surface: #f7f9fa;
+  --surface-alt: #dfe6eb;
+  --ink: #16232e;
+  --muted: #52616d;
+  --border: #b6c2cb;
+  --line: #e1e8ed;
+  --accent: #1f4e79;
+  --accent-ink: #ffffff;
+  --hit: #a32620;
+  --hit-bg: #f6dedb;
+  --miss: #52616d;
+  --miss-bg: #eaeff2;
+  --sunk-bg: #e4d0cc;
+  --ship-bg: #cedbe6;
+  --ship-ink: #2f5273;
+  --water-a: #d3e0ea;
+  --water-b: #bdd2e2;
+  --valid-bg: #d9eadd;
+  --valid-border: #3f7a55;
+  --invalid-bg: #f6dedb;
+  --selected-bg: #dae8f3;
+  --font-display: ui-monospace, 'Consolas', 'Courier New', monospace;
+}
+
+[data-theme='modern'] {
+  --bg: #e6f0f2;
+  --panel: #f8fcfd;
+  --surface: #f8fcfd;
+  --surface-alt: #dcebf0;
+  --ink: #0f2027;
+  --muted: #4d626b;
+  --border: #b3c9d1;
+  --line: #dfeef2;
+  --accent: #0b6e7a;
+  --accent-ink: #ffffff;
+  --hit: #ab2b32;
+  --hit-bg: #f7dfe0;
+  --miss: #4d626b;
+  --miss-bg: #e5f0f3;
+  --sunk-bg: #e2d3d6;
+  --ship-bg: #cfe3e8;
+  --ship-ink: #0b6e7a;
+  --water-a: #cfe4ef;
+  --water-b: #b6d4e6;
+  --valid-bg: #d3ebe0;
+  --valid-border: #2e7a66;
+  --invalid-bg: #f7dfe0;
+  --selected-bg: #d9eef1;
+  --font-display: ui-monospace, 'Consolas', 'Courier New', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.45;
+}
+
+.app {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 16px 40px;
+}
+
+.app-header {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.app-header h1 {
+  margin: 8px 0 2px;
+  font-size: 2rem;
+  font-family: var(--font-display);
+}
+
+.app-footer {
+  margin-top: 28px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.panel h3 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+}
+
+.btn {
+  font: inherit;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn.wide {
+  width: 100%;
+  margin-top: 10px;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.kbd {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 5px;
+  font-size: 0.8em;
+  background: var(--surface-alt);
+}
+
+/* ---------- Home ---------- */
+
+.home-screen,
+.privacy-screen,
+.gameover-screen {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.home-panel,
+.privacy-panel,
+.gameover-panel {
+  width: min(560px, 100%);
+}
+
+.home-panel h2,
+.privacy-panel h2,
+.gameover-panel h2 {
+  font-size: 1.1rem;
+  margin: 16px 0 8px;
+}
+
+.home-panel h2:first-child {
+  margin-top: 0;
+}
+
+/* Era preview cards: only the card swatch previews an era on Home; the page
+   theme itself is applied from `data-theme` once a game starts. */
+.era-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.era-card {
+  font: inherit;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  text-align: center;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.era-card.selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.era-card-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.era-card-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 4px;
+  overflow: hidden;
+  border: 1px solid var(--era-accent);
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--era-water-a), var(--era-water-b));
+  color: var(--era-ship-ink);
+}
+
+.era-card-silhouette {
+  display: block;
+  width: 100%;
+  max-width: 120px;
+  height: 32px;
+}
+
+.era-classic-ship {
+  color: var(--era-ship-ink);
+  font-size: 1.4rem;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+
+.era-card-name {
+  font-size: 0.7rem;
+  line-height: 1.2;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.era-hint {
+  margin: 6px 0 0;
+}
+
+.segmented {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.segmented button {
+  font: inherit;
+  flex: 1 1 auto;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.segmented button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.field {
+  display: block;
+  margin-top: 14px;
+  font-weight: 600;
+}
+
+.field input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  font: inherit;
+  font-weight: 400;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.home-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+/* ---------- Modal ---------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 26, 36, 0.45);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8vh 16px 16px;
+  z-index: 20;
+}
+
+.modal {
+  background: var(--panel);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  max-width: 540px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal h2 {
+  margin-top: 0;
+  font-family: var(--font-display);
+}
+
+/* ---------- Boards ---------- */
+
+.board-block {
+  min-width: 0;
+}
+
+.board-title {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-family: var(--font-display);
+}
+
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.4rem repeat(10, minmax(0, 1fr));
+  gap: var(--grid-gap);
+  max-width: 520px;
+}
+
+.board-axis {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 600;
+  min-height: 1.2rem;
+}
+
+.cell {
+  font: inherit;
+  font-weight: 700;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--water-a);
+  color: var(--ink);
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+}
+
+.cell-unknown:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--water-b);
+}
+
+.cell:disabled {
+  cursor: default;
+  color: var(--ink);
+}
+
+.ship-cell {
+  background: var(--ship-bg);
+}
+
+.cell-hit {
+  color: var(--hit);
+  background: var(--hit-bg);
+}
+
+.cell-sunk {
+  background: var(--sunk-bg);
+  box-shadow: inset 0 0 0 2px var(--hit);
+}
+
+.cell-miss {
+  color: var(--miss);
+  background: var(--miss-bg);
+}
+
+.preview-valid {
+  background: var(--valid-bg) !important;
+  border-color: var(--valid-border) !important;
+}
+
+.preview-invalid {
+  background: var(--invalid-bg) !important;
+  border-color: var(--hit) !important;
+}
+
+.cell.highlighted {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* Whole-ship SVG overlays. As an absolutely-positioned grid item with a
+   definite grid area, the layer's containing block is exactly the 10×10 cell
+   rectangle — so it tracks the responsive columns, rows and gutters. */
+.ship-overlays {
+  position: absolute;
+  inset: 0;
+  grid-column: 2 / -1;
+  /* `.board` has one header row plus ten cell rows: line 12 is the cell
+     area's bottom edge. `-1` cannot be used here because there are no
+     explicit row tracks, so it would resolve to the header row. */
+  grid-row: 2 / 12;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  gap: var(--grid-gap);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ship-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  color: var(--ship-ink);
+}
+
+.ship-silhouette {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ship-overlay-sunk {
+  color: var(--hit);
+}
+
+.ship-overlay-ghost-valid {
+  color: var(--valid-border);
+  opacity: 0.5;
+}
+
+.ship-overlay-ghost-invalid {
+  color: var(--hit);
+  opacity: 0.45;
+}
+
+/* Hit/miss symbols sit above the silhouettes; the cell background stays below. */
+.cell > span {
+  position: relative;
+  z-index: 2;
+}
+
+.cell:focus-visible {
+  position: relative;
+  z-index: 3;
+}
+
+/* ---------- Layouts ---------- */
+
+.placement-screen {
+  display: grid;
+  grid-template-columns: minmax(280px, 560px) minmax(240px, 320px);
+  gap: 20px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.battle-screen {
+  margin-top: 12px;
+}
+
+.battle-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  gap: 20px;
+  align-items: start;
+}
+
+.battle-boards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  min-width: 0;
+}
+
+.side-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.turn-banner {
+  text-align: center;
+  font-size: 1.05rem;
+  margin: 6px 0 14px;
+}
+
+.error-msg {
+  color: var(--hit);
+  font-weight: 600;
+  margin: 10px 0 0;
+  max-width: 520px;
+}
+
+/* ---------- Fleet / stats / log ---------- */
+
+.fleet-panel ul,
+.event-log ul,
+.ship-picker {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fleet-entry {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 3px 0;
+}
+
+.fleet-entry.sunk .fleet-name {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.fleet-length {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.fleet-detail {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.fleet-entry.sunk .fleet-detail {
+  color: var(--hit);
+  font-weight: 600;
+}
+
+.stats-panel dl {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0;
+  text-align: center;
+}
+
+.stats-panel dt {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.stats-panel dd {
+  margin: 2px 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.event-log ul {
+  max-height: 180px;
+  overflow-y: auto;
+  font-size: 0.9rem;
+}
+
+.event-log li {
+  padding: 2px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.event-log li:last-child {
+  border-bottom: none;
+}
+
+.shot-history ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 150px;
+  overflow-y: auto;
+  font-size: 0.9rem;
+}
+
+.shot-history li {
+  display: flex;
+  gap: 8px;
+  padding: 2px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.shot-history li:last-child {
+  border-bottom: none;
+}
+
+.shot-number {
+  color: var(--muted);
+  min-width: 2ch;
+}
+
+.shot-outcome {
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.outcome-miss {
+  color: var(--miss);
+}
+
+.outcome-hit,
+.outcome-sunk {
+  color: var(--hit);
+}
+
+/* ---------- Placement controls ---------- */
+
+.ship-picker li {
+  margin-bottom: 6px;
+}
+
+.ship-option {
+  font: inherit;
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.ship-option.selected {
+  border-color: var(--accent);
+  background: var(--selected-bg);
+  font-weight: 600;
+}
+
+.ship-option:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.control-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+/* ---------- Game over ---------- */
+
+.gameover-panel {
+  text-align: center;
+}
+
+.gameover-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+  text-align: left;
+}
+
+.gameover-panel .home-actions {
+  justify-content: center;
+}
+
+.privacy-panel {
+  text-align: center;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .battle-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .battle-boards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Target board first on small screens: it's the interactive one. */
+  .board-target {
+    order: -1;
+  }
+
+  .placement-screen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .board {
+    margin: 0 auto;
+  }
+
+  .board-title {
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .app {
+    padding: 10px 10px 32px;
+  }
+
+  .gameover-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stats-panel dl {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---------- Ship artwork (raster, natural colour + state filters) ---------- */
+.ship-overlay { container-type: size; }
+.ship-artwork { position: relative; display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+.ship-artwork-img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.ship-artwork-vertical .ship-artwork-img {
+  position: absolute; left: 50%; top: 50%;
+  width: 100cqh; height: 100cqw; max-width: none; max-height: none;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.ship-overlay-sunk .ship-artwork-img, .ship-artwork-sunk .ship-artwork-img { filter: grayscale(1); opacity: 0.8; }
+.ship-overlay-sunk .ship-silhouette { opacity: 0.8; }
+.ship-overlay-ghost-valid .ship-artwork-img, .ship-artwork-ghost-valid .ship-artwork-img { opacity: 0.55; filter: saturate(0.6); }
+.ship-overlay-ghost-invalid .ship-artwork-img, .ship-artwork-ghost-invalid .ship-artwork-img { opacity: 0.5; filter: grayscale(0.7) drop-shadow(0 0 6px var(--hit)); }
+.fleet-thumb { display: inline-block; width: 44px; height: 16px; flex: 0 0 auto; align-self: center; }
+.fleet-thumb .ship-artwork-img { width: 100%; height: 100%; }
+.fleet-entry.sunk .fleet-thumb .ship-artwork-img { filter: grayscale(1); opacity: 0.8; }
+.ship-picker-thumb { display: inline-block; width: 52px; height: 18px; flex: 0 0 auto; align-self: center; }
+.ship-option .ship-artwork { width: 100%; height: 100%; }
+.era-card-preview .ship-artwork { width: 100%; height: 32px; }
+.era-card-preview .ship-artwork-img { width: 100%; height: 100%; }
+.fleet-entry { align-items: center; }
+
+/* ---------- Salvo ---------- */
+.cell-marked { background: var(--selected-bg) !important; box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
+.salvo-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; margin: 0 0 12px; }
+.salvo-counter { margin: 0; font-weight: 600; }
+.salvo-row { margin-top: 16px; display: flex; flex-direction: column; gap: 4px; }
+.salvo-row p { margin: 0; }
+.salvo-switch[aria-checked='true'] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+/* ---------- Stop & exit / server / credits ---------- */
+.app-header-actions { margin-top: 8px; display: flex; justify-content: center; }
+.btn.danger { background: var(--hit); border-color: var(--hit); color: #fff; }
+.btn-link { background: none; border: none; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+.credits-list { padding-left: 18px; }
+.credits-list li { margin-bottom: 8px; }
+.home-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.server-shutdown-row { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.server-stopped { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; background: var(--surface-alt); }
+.privacy-exit { margin-top: 14px; }
+
