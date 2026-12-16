@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import {
-  FLEET,
   canPlace,
   cellsForPlacement,
   formatCoord,
+  getFleet,
   shipAt,
   type Coord,
+  type FleetSize,
   type Orientation,
   type PlayerState,
 } from '../../game/index';
+import { playCue } from '../../audio/soundEngine';
 import { shipDisplayName, usesSilhouettes, type EraId } from '../../themes/eraThemes';
 import { hasShipArtwork } from '../../themes/shipArtwork';
 import type { CellVisual, PlacementPreview, ShipOverlay } from '../Board';
@@ -19,6 +21,8 @@ interface PlacementScreenProps {
   player: PlayerState;
   era: EraId;
   finishLabel: string;
+  fleetSize?: FleetSize;
+  soundEnabled?: boolean;
   onPlace: (defId: string, start: Coord, orientation: Orientation) => void;
   onRandomize: () => void;
   onUndo: () => void;
@@ -30,12 +34,15 @@ export function PlacementScreen({
   player,
   era,
   finishLabel,
+  fleetSize = 'classic',
+  soundEnabled = false,
   onPlace,
   onRandomize,
   onUndo,
   onClear,
   onFinish,
 }: PlacementScreenProps) {
+  const FLEET = getFleet(fleetSize);
   const [selectedShipId, setSelectedShipId] = useState<string | null>(null);
   const [orientation, setOrientation] = useState<Orientation>('horizontal');
   const [hover, setHover] = useState<Coord | null>(null);
@@ -73,6 +80,7 @@ export function PlacementScreen({
       return;
     }
     setError('');
+    if (soundEnabled) playCue('place');
     onPlace(selectedDef.id, coord, orientation);
     const next = FLEET.find((d) => !placedIds.has(d.id) && d.id !== selectedDef.id);
     setSelectedShipId(next?.id ?? null);
@@ -191,7 +199,7 @@ export function PlacementScreen({
           </button>
           {!allPlaced && (
             <p className="muted small">
-              Place all five ships to continue. Ships may touch each other.
+              Place all {FLEET.length} ships to continue. Ships may touch each other.
             </p>
           )}
         </section>

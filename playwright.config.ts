@@ -9,9 +9,11 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173',
+    // Real local server (build + build:server + serve) so online multiplayer,
+    // the config endpoint and the service worker behave as in production use.
+    command: 'npm run build && npm run build:server && node server.mjs',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: false,
-    timeout: 180_000,
+    timeout: 300_000,
   },
 });

@@ -253,10 +253,12 @@ test('credits dialog opens from footer and lists a licence link', async ({ page 
   await expect(page.getByRole('heading', { name: /Image credits/ })).toHaveCount(0);
 });
 
-test('home under vite preview shows no server shutdown button', async ({ page }) => {
+test('home under npm run serve shows the server shutdown button', async ({ page }) => {
+  // The e2e webServer fixture now runs the real local server (server.mjs),
+  // whose config endpoint advertises shutdown (+ online play).
   await page.goto('/');
   await expect(page.getByRole('button', { name: /Start — place your fleet/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Stop & exit server/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Stop & exit server/ })).toBeVisible();
 });
 
 test('Stop & exit mid-battle returns Home with settings kept', async ({ page }) => {

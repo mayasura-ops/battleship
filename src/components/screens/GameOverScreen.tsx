@@ -17,7 +17,7 @@ export function GameOverScreen({ state, onRematch, onMenu }: GameOverScreenProps
     <section className="gameover-screen">
       <div className="panel gameover-panel">
         <h2>{winner.name} wins!</h2>
-        <p>All five of {loser.name}&rsquo;s ships are sunk.</p>
+        <p>All {state.settings.fleetSize === 'quick' ? 'three' : 'five'} of {loser.name}&rsquo;s ships are sunk.</p>
         <div className="gameover-stats">
           <StatsPanel name={winner.name} stats={getPlayerStats(winner, loser)} />
           <StatsPanel name={loser.name} stats={getPlayerStats(loser, winner)} />

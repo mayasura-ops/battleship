@@ -105,6 +105,9 @@ describe('HomeScreen', () => {
       player2Name: 'Bo',
       theme: 'classic',
       salvo: false,
+      fleetSize: 'classic',
+      extraShot: false,
+      soundEnabled: false,
     });
   });
 
@@ -210,6 +213,58 @@ describe('Salvo Home switch', () => {
     expect(sw.getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: /Start — place your fleet/ }));
     expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ salvo: true }));
+  });
+});
+
+describe('variant + sound Home switches', () => {
+  it('sound toggle persists immediately via onUpdateSettings and reflects state', () => {
+    const onUpdateSettings = vi.fn();
+    render(
+      <HomeScreen
+        initial={DEFAULT_SETTINGS}
+        onStart={vi.fn()}
+        onUpdateSettings={onUpdateSettings}
+      />,
+    );
+    const sw = screen.getByRole('switch', { name: /Sound effects/ });
+    expect(sw.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(sw);
+    expect(onUpdateSettings).toHaveBeenCalledWith({ soundEnabled: true });
+    expect(sw.getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('extra-shot toggle is disabled while Salvo is on', () => {
+    render(<HomeScreen initial={{ ...DEFAULT_SETTINGS, salvo: true }} onStart={vi.fn()} />);
+    const sw = screen.getByRole('switch', { name: /Extra shot on hit/ });
+    expect((sw as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('quick fleet switch submits fleetSize quick', () => {
+    const onStart = vi.fn();
+    render(<HomeScreen initial={DEFAULT_SETTINGS} onStart={onStart} />);
+    fireEvent.click(screen.getByRole('switch', { name: /Quick fleet/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Start — place your fleet/ }));
+    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ fleetSize: 'quick' }));
+  });
+
+  it('online create/join controls call back with host rules', async () => {
+    const onCreateRoom = vi.fn(async () => undefined);
+    const onJoinRoom = vi.fn(async () => undefined);
+    render(
+      <HomeScreen
+        initial={DEFAULT_SETTINGS}
+        onStart={vi.fn()}
+        onCreateRoom={onCreateRoom}
+        onJoinRoom={onJoinRoom}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Online \(local server\)/ }));
+    fireEvent.change(screen.getByLabelText(/Display name/), { target: { value: 'Ada' } });
+    fireEvent.click(screen.getByRole('button', { name: /Create room/ }));
+    expect(onCreateRoom).toHaveBeenCalledWith('Ada', expect.objectContaining({ fleetSize: 'classic' }));
+    fireEvent.change(screen.getByLabelText(/Room code/), { target: { value: 'ABC123' } });
+    fireEvent.click(screen.getByRole('button', { name: /Join room/ }));
+    expect(onJoinRoom).toHaveBeenCalledWith('ABC123', 'Ada');
   });
 });
 

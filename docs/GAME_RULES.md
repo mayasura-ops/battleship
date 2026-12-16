@@ -7,9 +7,9 @@ This is the normative ruleset implemented by the engine in Sprint 1.
 
 | # | Question | Rule |
 |---|---|---|
-| 1 | Extra turn on hit? | **No.** The turn passes after every shot, whether it hits, misses, or sinks a ship. |
+| 1 | Extra turn on hit? | **No by default.** The turn passes after every shot, whether it hits, misses, or sinks a ship. (The optional extra-shot toggle, §5.5, changes this in Classic only.) |
 | 2 | Touching ships? | **Allowed.** Ships may be orthogonally or diagonally adjacent to each other. |
-| 3 | Fleet | **Classic five ships** (below). |
+| 3 | Fleet | **Classic five ships by default** (below). (The optional quick fleet, §2.1, is opt-in.) |
 | 4 | Hard AI? | **Included in v1** (probability-density AI). |
 | 5 | Player names | **Free text**, with defaults when blank (below). |
 
@@ -34,6 +34,25 @@ the default and exactly matches the original names):
 | `destroyer` | 2 | Destroyer | Penteconter | Brigantine | Destroyer | Frigate |
 
 Total: 17 ship cells per player. The two length-3 ships are distinct ships.
+
+### 2.1 Quick fleet (optional variant)
+
+The Home **Quick fleet** toggle (persisted; legacy saves default to classic)
+replaces the fleet with three ships reusing the classic ids: **Battleship 4 +
+Cruiser 3 + Destroyer 2 = 9 cells**. Placement, era names/artwork, AI and
+Salvo quota all derive from the chosen fleet; both sides always use the same
+fleet size per match (online: host-chosen). Winning requires sinking all
+three ships (9 hits).
+
+### 2.2 Extra shot on hit (optional variant)
+
+The Home **Extra shot on hit** toggle (persisted; legacy saves default off)
+applies to **Classic turns only**: a hit or a sinking (not the winning shot)
+keeps the turn with the shooter — the log notes "Extra shot for …!" — and a
+miss passes the turn as usual. (In local 2-player the device stays with the
+shooter; no privacy gate is shown.) **Salvo overrides extra shot:** while
+Salvo is on the toggle is disabled in the UI and ignored in logic — turns
+are governed purely by the salvo quota (§8, Salvo variant).
 Era themes are cosmetic: placement rules, shot resolution, the AI, and turn
 order never change. Ship illustrations (transparent raster artwork, falling
 back to built-in SVG silhouettes, then Classic plain cells where no art
@@ -80,7 +99,8 @@ and is not remembered between visits.
 - On a turn, the active player fires **exactly one shot** at one cell of the
   opponent's board.
 - **The turn always passes to the opponent after the shot** — a hit or a
-  sinking does **not** grant an extra shot (Decision 1).
+  sinking does **not** grant an extra shot (Decision 1; optional exception:
+  the extra-shot variant in §2.2).
 
 ### 5.2 Legal shots
 
@@ -152,7 +172,8 @@ The AI follows the same rules as a human player and additionally:
 | Firing at an already-targeted cell | Blocked in UI; engine throws/returns an error |
 | Shot sinks the final enemy ship | Result is **Win** (not Sunk), game ends immediately |
 | Blank / over-long player name | Blank → default name; over 20 chars → truncated |
-| Page reloaded mid-game | Game is lost (v1 has no resume); saved home-screen settings are retained |
+| Page reloaded mid-game (offline) | The in-progress game is autosaved (versioned snapshot); Home offers an explicit **Resume game** card — local 2P restores land on the privacy gate, never directly on a board. Corrupt snapshots are discarded silently. Snapshot is cleared on game over or Stop & Exit. |
+| Page reloaded / disconnected mid-game (online) | The seat token in `localStorage` rejoins the room within the 10-minute grace (§10); after expiry the room is forfeited/deleted |
 | Rematch | Full reset: boards, shots, log, and stats cleared; names/mode/difficulty kept; placement phase repeats |
 
 ### Salvo variant (optional)
@@ -171,8 +192,50 @@ legacy saves default off; fixed for the whole match including rematch):
 - Turns still alternate per salvo (no extra turn on hit); the privacy gate in
   local mode still separates each salvo.
 
-## 9. Explicitly Not in v1
+## 9. Sounds, resume & PWA (post-v1)
 
-Extra turn on hit, diagonal placement, moving ships after placement,
-special weapons/power-ups, online play, and mid-game resume. (Salvo firing
-is now available as the optional variant above.)
+- **Sounds (optional, off by default):** synthesized Web Audio cues (fire,
+  hit, miss, sunk, win, place) — no audio assets. The preference persists;
+  the `AudioContext` is created lazily on the first user gesture.
+- **Offline resume:** see §8 (reload row). The snapshot lives on the same
+  device/trust boundary as local 2-player (readable in devtools on that
+  device — accepted, as with local pass-and-play today).
+- **PWA:** installable manifest/icons/service-worker offline shell. Offline,
+  vs-AI, local and resumed games work; online mode shows a
+  server-unreachable message when the local server cannot be reached.
+
+## 10. Online multiplayer (post-v1)
+
+Online play runs against the local/LAN Node server (`npm run serve`);
+static hosting (e.g. GitHub Pages) is offline-only.
+
+- **Rooms:** host creates a room (6-character code, anonymous display name)
+  and sets the shared rules — Salvo, quick fleet, extra shot (with the same
+  Salvo-overrides-extra-shot compatibility rule). Era theme is cosmetic and
+  stays per-client. Guest joins by code. Capacity is 2.
+- **Authority & privacy:** the server holds both true boards and validates
+  every placement and shot through the shared engine/turn rules. Each
+  client receives only a personalized snapshot: its own true board, its
+  knowledge view of the opponent, and public state (log, stats, sunk
+  fleets). Afloat opponent ship cells never leave the server.
+- **Turns:** Classic alternates per shot (extra-shot variant aside). Salvo
+  batches resolve one shot at a time (~350 ms apart, room locked); a win
+  stops the queue. Fewer-than-quota salvos end via the turn-end action.
+- **Disconnect:** a disconnecting seat gets a fixed **10-minute grace**;
+  the opponent sees a disconnected/waiting state. Rejoin with the seat
+  token (stored hashed server-side; raw token only in the client's
+  `localStorage`) restores the seat — including after a page reload.
+  Expiry ends the room as a forfeit win for the remaining player and cleans
+  up. Leaving voluntarily also forfeits.
+- **Rematch:** both players vote; boards reset to placement with the same
+  rules and seats.
+- **Scope limits:** rooms are in-memory (server restart loses them); no
+  accounts, leaderboards or chat (explicitly deferred).
+
+## 11. Explicitly Not in v1 / deferred
+
+Diagonal placement, moving ships after placement, special weapons/power-ups,
+accounts/leaderboards/chat, and public backend hosting remain out of scope
+(online play is local/LAN for now). Salvo firing, the quick fleet,
+extra-shot-on-hit, online multiplayer, mid-game resume, sounds and PWA
+install/offline are delivered as the optional/post-v1 features above.

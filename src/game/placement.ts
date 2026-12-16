@@ -1,4 +1,4 @@
-import { FLEET } from './constants';
+import { getFleet, type FleetSize } from './constants';
 import { allCoords } from './coords';
 import { cellsForPlacement, isPlacementLegal } from './engine';
 import { pickRandom, type Rng } from './rng';
@@ -29,11 +29,15 @@ export function legalPlacements(
  * placements. The whole fleet is retried if a dead end is hit (vanishingly
  * rare on a 10×10 board), so this always returns a valid fleet.
  */
-export function generateRandomFleet(rng: Rng = Math.random): ShipState[] {
+export function generateRandomFleet(
+  rng: Rng = Math.random,
+  fleetSize: FleetSize = 'classic',
+): ShipState[] {
+  const fleet = getFleet(fleetSize);
   for (let attempt = 0; attempt < 100; attempt++) {
     const ships: ShipState[] = [];
     let complete = true;
-    for (const def of FLEET) {
+    for (const def of fleet) {
       const placements = legalPlacements(def.id, ships);
       if (placements.length === 0) {
         complete = false;

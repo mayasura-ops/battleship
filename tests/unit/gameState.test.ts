@@ -29,6 +29,9 @@ const LOCAL: GameSettings = {
   player2Name: 'Bo',
   theme: 'classic',
   salvo: false,
+  fleetSize: 'classic',
+  extraShot: false,
+  soundEnabled: false,
 };
 
 const AI: GameSettings = {
@@ -38,6 +41,9 @@ const AI: GameSettings = {
   player2Name: 'Ignored',
   theme: 'classic',
   salvo: false,
+  fleetSize: 'classic',
+  extraShot: false,
+  soundEnabled: false,
 };
 
 function start(settings: GameSettings): GameState {
@@ -81,6 +87,9 @@ describe('START_GAME', () => {
       player2Name: '',
       theme: 'classic',
       salvo: false,
+      fleetSize: 'classic',
+      extraShot: false,
+      soundEnabled: false,
     });
     expect(local.players[0]?.name).toBe('Ada');
     expect(local.players[1]?.name).toBe('Player 2');
@@ -232,6 +241,9 @@ describe('persisted settings', () => {
       player2Name: 'Player 2',
       theme: 'classic',
       salvo: false,
+      fleetSize: 'classic',
+      extraShot: false,
+      soundEnabled: false,
     });
   });
 
@@ -344,8 +356,19 @@ describe('salvo quota reducer', () => {
 
   it('passes turn after quota shots and snapshots defender quota', () => {
     let state = salvoBattle();
-    for (const coord of ['A10', 'B10', 'C10', 'D10', 'E10'] as const) {
-      state = gameReducer(state, { type: 'FIRE_SHOT', coord: c(coord) });
+    // Fire five guaranteed misses (cells with no AI ship) so the defender's
+    // quota deterministically stays 5 regardless of the random fleet.
+    const occupied = new Set(
+      (state.players[1]?.ships ?? []).flatMap((s) => s.cells.map((cell) => `${cell.col},${cell.row}`)),
+    );
+    const misses: Coord[] = [];
+    for (let row = 9; row >= 0 && misses.length < 5; row--) {
+      for (let col = 9; col >= 0 && misses.length < 5; col--) {
+        if (!occupied.has(`${col},${row}`)) misses.push({ col, row });
+      }
+    }
+    for (const coord of misses) {
+      state = gameReducer(state, { type: 'FIRE_SHOT', coord });
     }
     expect(state.activePlayer).toBe(1);
     expect(state.salvoQuota).toBe(5);

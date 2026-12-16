@@ -140,9 +140,10 @@ privately and the human board is never shown to it).
 Five themes share the same engine: stable ship ids and lengths (5/4/3/3/2),
 rules, AI and balance never change. Only presentation changes — display names
 in pickers/panels/log/help/footer, board/water noun and sunk wording (light
-flavour), CSS variables for every surface, and hand-coded inline SVG
-top-down silhouettes (4 eras × 5 ships; Classic keeps plain `■` cells). A
-whole-ship SVG overlay spans each ship's cells on the owner's board (placed
+flavour), CSS variables for every surface, and self-hosted stock ship
+illustrations (4 eras × 5 ships, credited in ATTRIBUTION.md) with built-in
+SVG silhouettes — then plain `■` cells — as fallbacks. A whole-ship overlay
+spans each ship's cells on the owner's board (placed
 or sunk) and on the target board **only once sunk**, so fog of war is never
 broken. `data-theme` is set on the app root from the game settings; the theme
 is chosen on Home only, lasts through rematch, and is deliberately excluded
@@ -276,12 +277,22 @@ Testing details and definition of done: [SPRINT.md](SPRINT.md).
 
 ## 10. Future Work (v2 Candidates)
 
-- **Online multiplayer:** Node + WebSocket (Socket.IO) room codes; move the
-  pure engine server-side as the authoritative referee (ship positions never
-  leave the server). The v1 engine/AI split is designed for this.
-- **Persistence:** resume an in-progress game from `localStorage`.
-- **Variants:** Salvo mode, extra-shot-on-hit toggle, quick 3-ship fleet.
-- **Polish:** optional sounds, shot-history panel, PWA install/offline.
+Delivered post-v1 (see docs/GAME_RULES.md §9–10 and docs/TECH_STACK.md):
+
+- [x] **Online multiplayer:** Socket.IO room codes on the local/LAN server
+  (`npm run serve`); the pure engine runs server-side as the authoritative
+  referee (afloat ship positions never leave the server), with personalized
+  fog-of-war snapshots, seat-token rejoin and a 10-minute disconnect grace.
+- [x] **Persistence:** resume an in-progress offline game from a versioned
+  `localStorage` snapshot (explicit Resume card; cleared on exit/game-over).
+- [x] **Variants:** Salvo mode, extra-shot-on-hit toggle (Classic only;
+  Salvo overrides), quick 3-ship fleet.
+- [x] **Polish:** optional synthesized sounds (off by default), shot-history
+  panel, PWA install/offline shell.
+
+Explicitly deferred (separate programme): accounts/leaderboards/chat and
+public backend hosting. Online play currently requires being served by the
+Node server (local/LAN).
 
 ## 11. Delivery Steps
 

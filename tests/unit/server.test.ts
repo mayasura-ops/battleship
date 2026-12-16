@@ -44,7 +44,9 @@ describe('standalone local server', () => {
     const res = await fetch(`${base}/__battleship/config`);
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toContain('application/json');
-    await expect(res.json()).resolves.toEqual({ shutdownAvailable: true });
+    await expect(res.json()).resolves.toEqual(
+      expect.objectContaining({ shutdownAvailable: true }),
+    );
     expect(server.listening).toBe(true);
   });
 

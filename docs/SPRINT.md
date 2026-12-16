@@ -168,8 +168,10 @@ Stories / tasks:
       never persisted, retained on rematch; pure persisted-settings parser
 - [x] Home preview cards (Classic + four eras) with `aria-pressed` and a
       length-5 silhouette/palette sample; picker resets to Classic on mount
-- [x] Twenty hand-coded inline SVG top-down silhouettes (4 eras × 5 ships)
-      plus per-era CSS palettes, system-font headings and water colours
+- [x] Twenty ship illustrations (4 eras × 5 ships; originally inline SVG
+      silhouettes, since superseded by self-hosted stock illustrations with
+      SVG/plain fallbacks — see ATTRIBUTION.md) plus per-era CSS palettes,
+      system-font headings and water colours
 - [x] `Board` whole-ship overlay layer: placed, sunk-revealed and ghost states,
       aligned to the responsive grid, symbols layered above silhouettes
 - [x] Era names/wording wired through placement, battle, log, help, footer and
@@ -190,16 +192,20 @@ Acceptance criteria:
 
 Should-have / v1 stretch:
 
-- Optional sound effects (toggle, off by default)
-- Shot-history panel
+- [x] Optional sound effects (toggle, off by default; synthesized Web Audio)
+- [x] Shot-history panel
 
 v2 candidates (see PLAN §10):
 
-- Online multiplayer (Node + WebSocket rooms; engine moves server-side)
-- Resume in-progress game from `localStorage`
-- Rule variants: Salvo mode, extra-shot-on-hit toggle, quick 3-ship fleet
-- PWA install/offline support
-- Accounts, leaderboards, chat (only if online play lands)
+- [x] Online multiplayer (Socket.IO rooms on the local server; engine runs
+  server-side as the authoritative referee)
+- [x] Resume in-progress game from `localStorage`
+- [x] Rule variants: Salvo mode, extra-shot-on-hit toggle, quick 3-ship fleet
+- [x] PWA install/offline support
+- [ ] Accounts, leaderboards, chat — explicitly deferred (needs
+  database/hosting/credentials; a separate programme)
+- [ ] Public backend hosting for online play — deferred (local/LAN server
+  for now)
 
 ## Global Definition of Done
 

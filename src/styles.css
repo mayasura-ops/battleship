@@ -876,3 +876,8 @@ input:focus-visible {
 .server-stopped { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; background: var(--surface-alt); }
 .privacy-exit { margin-top: 14px; }
 
+/* ---------- Online / resume ---------- */
+.online-panel { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 6px; }
+.resume-card { margin-bottom: 16px; text-align: left; }
+.online-screen { margin-top: 12px; }
+

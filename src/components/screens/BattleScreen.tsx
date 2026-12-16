@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { chooseShot } from '../../ai/index';
 import {
-  FLEET,
   coordKey,
   coordsEqual,
   formatCoord,
+  getFleet,
   getShipDef,
   remainingShips,
   shipAt,
   type Coord,
+  type FleetSize,
   type PlayerState,
+  type ShipDef,
 } from '../../game/index';
+import { playCue } from '../../audio/soundEngine';
 import { getPlayerStats, opponentIndex, type GameState } from '../../state/gameState';
 import {
   getEraTheme,
@@ -29,10 +32,15 @@ interface BattleScreenProps {
   state: GameState;
   onFire: (coord: Coord) => void;
   onEndTurn?: () => void;
+  /** Online / variant overrides (defaults preserve offline behaviour). */
+  fleetSize?: FleetSize;
+  suppressAi?: boolean;
+  forcedHumanTurn?: boolean;
+  onFireSalvoBatch?: (coords: Coord[]) => void | Promise<unknown>;
 }
 
-function ownFleetEntries(player: PlayerState, theme: EraId): FleetEntry[] {
-  return FLEET.map((def) => {
+function ownFleetEntries(player: PlayerState, theme: EraId, fleet: readonly ShipDef[]): FleetEntry[] {
+  return fleet.map((def) => {
     const ship = player.ships.find((s) => s.defId === def.id);
     return {
       id: def.id,
@@ -45,8 +53,8 @@ function ownFleetEntries(player: PlayerState, theme: EraId): FleetEntry[] {
   });
 }
 
-function opponentFleetEntries(defender: PlayerState, theme: EraId): FleetEntry[] {
-  return FLEET.map((def) => {
+function opponentFleetEntries(defender: PlayerState, theme: EraId, fleet: readonly ShipDef[]): FleetEntry[] {
+  return fleet.map((def) => {
     const ship = defender.ships.find((s) => s.defId === def.id);
     const sunk = ship?.sunk ?? false;
     return {
@@ -64,15 +72,24 @@ function shipHasArt(theme: EraId, shipId: string): boolean {
   return hasShipArtwork(theme, shipId) || usesSilhouettes(theme);
 }
 
-export function BattleScreen({ state, onFire, onEndTurn }: BattleScreenProps) {
+export function BattleScreen({
+  state,
+  onFire,
+  onEndTurn,
+  fleetSize,
+  suppressAi = false,
+  forcedHumanTurn,
+  onFireSalvoBatch,
+}: BattleScreenProps) {
+  const fleet = getFleet(fleetSize ?? state.settings.fleetSize);
   const { settings, players, activePlayer, winner, log, lastShot } = state;
   // Perspective lock: in vs-AI mode always render from the human's viewpoint.
   const viewerIndex: 0 | 1 = settings.mode === 'ai' ? 0 : activePlayer;
   const viewer = players[viewerIndex] as PlayerState;
   const viewDefenderIndex = opponentIndex(viewerIndex);
   const viewDefender = players[viewDefenderIndex] as PlayerState;
-  const isAiTurn = settings.mode === 'ai' && activePlayer === 1;
-  const humanTurn = winner === null && !isAiTurn;
+  const isAiTurn = settings.mode === 'ai' && activePlayer === 1 && !suppressAi;
+  const humanTurn = forcedHumanTurn ?? (winner === null && !isAiTurn);
   const salvo = settings.salvo === true;
   const quota = salvo ? (state.salvoQuota ?? 0) : 0;
 
@@ -99,10 +116,21 @@ export function BattleScreen({ state, onFire, onEndTurn }: BattleScreenProps) {
     };
   }, []);
 
+  // Sound cues from shot resolution (off by default; no-op without a context).
+  const prevShotRef = useRef(state.lastShot);
+  useEffect(() => {
+    const prev = prevShotRef.current;
+    prevShotRef.current = state.lastShot;
+    if (state.settings.soundEnabled && state.lastShot && state.lastShot !== prev) {
+      playCue(state.lastShot.result.type === 'win' ? 'win' : state.lastShot.result.type);
+    }
+  }, [state.lastShot, state.settings.soundEnabled]);
+
   // Computer takes its shot after a short pause so the result is readable.
   // In Salvo this effect re-arms after every shot (players identity changes)
   // while it is still the computer's turn, giving ~700ms per shot.
   useEffect(() => {
+    if (suppressAi) return;
     if (settings.mode !== 'ai' || activePlayer !== 1 || winner !== null) return;
     const timer = window.setTimeout(() => {
       const human = players[0] as PlayerState;
@@ -156,6 +184,16 @@ export function BattleScreen({ state, onFire, onEndTurn }: BattleScreenProps) {
   const fireSalvo = () => {
     if (marks.length === 0 || firing) return;
     const queue = [...marks];
+    if (onFireSalvoBatch) {
+      // Online: one salvo:fire batch; fewer-than-quota ends the turn after.
+      setFiring(true);
+      Promise.resolve(onFireSalvoBatch(queue)).finally(() => {
+        setFiring(false);
+        setMarks([]);
+        if (queue.length < quota) onEndTurn?.();
+      });
+      return;
+    }
     queueRef.current = queue;
     setFiring(true);
     stepQueue(queue, queue.length, quota);
@@ -227,7 +265,10 @@ export function BattleScreen({ state, onFire, onEndTurn }: BattleScreenProps) {
   const handleTargetClick = (coord: Coord) => {
     if (!humanTurn) return;
     if (salvo) toggleMark(coord);
-    else onFire(coord);
+    else {
+      if (state.settings.soundEnabled) playCue('fire');
+      onFire(coord);
+    }
   };
 
   const ownOverlays: ShipOverlay[] = [];
@@ -255,7 +296,13 @@ export function BattleScreen({ state, onFire, onEndTurn }: BattleScreenProps) {
 
   const banner = winner !== null
     ? ''
-    : settings.mode === 'ai'
+    : suppressAi
+      ? humanTurn
+        ? salvo
+          ? `Your turn — Salvo: mark up to ${quota} cells (${marks.length} marked). Your ships afloat: ${quota}.`
+          : 'Your turn — click a cell on the target board to fire.'
+        : "Opponent's turn — waiting for their shot…"
+      : settings.mode === 'ai'
       ? isAiTurn
         ? 'Computer is aiming…'
         : salvo
@@ -328,11 +375,11 @@ export function BattleScreen({ state, onFire, onEndTurn }: BattleScreenProps) {
         <div className="side-column">
           <FleetPanel
             title={`${viewer.name}'s fleet`}
-            entries={ownFleetEntries(viewer, settings.theme)}
+            entries={ownFleetEntries(viewer, settings.theme, fleet)}
           />
           <FleetPanel
             title={`${viewDefender.name}'s fleet`}
-            entries={opponentFleetEntries(viewDefender, settings.theme)}
+            entries={opponentFleetEntries(viewDefender, settings.theme, fleet)}
           />
           <StatsPanel
             name={viewer.name}
