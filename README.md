@@ -1,159 +1,139 @@
 # Battleship
 
-A minimal, web-based version of the classic Battleship board game.
+A small Battleship game for the browser. Written with React and
+TypeScript, no backend needed for the offline modes.
 
-**Status:** v1 (Sprints 0–5) plus post-v1 features delivered — online
-multiplayer over a local server (room codes, seat-token rejoin), offline
-resume, quick-fleet and extra-shot variants, optional synthesized sounds,
-and PWA install/offline support. See the [Sprint Plan](docs/SPRINT.md).
+Live version: <https://mayasura-ops.github.io/battleship/> (offline modes
+only there — see "Online play" below).
 
-## Overview
+## What you can do
 
-Players place a fleet of five ships on a hidden 10×10 grid, then take
-alternating shots at their opponent's grid, calling coordinates until the
-opponent's entire fleet is sunk.
+- **Vs the computer** on Easy, Medium, or Hard.
+- **Two players on one device** (pass-and-play). There's a privacy screen
+  between placements and turns so the other player can't see your board.
+- **Online against another person**, if you run the local server (below).
+  One player creates a room, gets a 6-character code, the other joins with
+  it. Names are just whatever you type in — no accounts.
+- A few optional rules on the home screen:
+  - *Salvo* — you get one shot per ship you still have afloat (up to 5).
+    You mark all the targets first, then fire.
+  - *Quick fleet* — 3 ships (Battleship 4, Cruiser 3, Destroyer 2) instead
+    of the usual 5, for shorter games.
+  - *Extra shot on hit* — in classic play, a hit keeps your turn instead of
+    passing it. It does nothing while Salvo is on (Salvo already gives you
+    several shots), and the home screen disables it in that case.
+- **Era themes** — Classic, Ancient, Medieval, WWII, and Modern. They only
+  change ship names, colours, and pictures; lengths and rules are the same.
+  Theme is cosmetic, so it's deliberately not saved — the picker always
+  starts back on Classic next visit.
+- Sounds, if you turn them on. Off by default. They're made with Web Audio
+  in code (`src/audio/soundEngine.ts`), no audio files.
+- **Resume.** Offline games save themselves to `localStorage` as you play.
+  Reload the page and the home screen offers to pick the game back up
+  (in 2-player games it comes back on the privacy screen, not on a board).
 
-Game modes and features:
+The classic rules are still the default: 10×10 board, Carrier 5,
+Battleship 4, Cruiser 3, Submarine 3, Destroyer 2, turn passes after every
+shot, ships may touch. Full rules are in
+[docs/GAME_RULES.md](docs/GAME_RULES.md).
 
-- **Player vs AI** — Easy, Medium, and Hard computer opponent
-- **Local 2-player** — pass-and-play on one device, with a privacy screen
-  between placements and turns
-- **Online multiplayer (local server)** — create a room, share the
-  6-character code, and play over Socket.IO with an authoritative server:
-  host-set rules, personalized fog-of-war views, rematch votes, and
-  seat-token rejoin with a 10-minute disconnect grace. *Online play needs
-  `npm run serve`* (static hosting such as GitHub Pages is offline-only).
-- **Salvo mode (optional)** — Home toggle: fire one shot per your own ship
-  still afloat (up to 5) per turn; mark targets, then fire. Persisted.
-- **Quick fleet (optional)** — Battleship 4 + Cruiser 3 + Destroyer 2
-  instead of the classic five. Persisted.
-- **Extra shot on hit (optional)** — Classic only: a hit/sunk keeps your
-  turn. Disabled while Salvo is on (Salvo overrides). Persisted.
-- **Resume** — offline games autosave on this device; Home offers a
-  "Resume game" card after a reload.
-- **Sounds (optional, off by default)** — synthesized Web Audio cues for
-  firing, hits, misses, sinking, wins and placement. Persisted.
-- **PWA** — installable, with an offline shell: vs-AI, local and resumed
-  games work offline; online play shows a server-unreachable message.
-- **Stop & exit** — confirm-guarded exit to Home during placement/battle/
-  privacy; optional local server shutdown via `npm run serve`
+### Online play
 
-### Era themes
+Online needs the Node server, so the hosted copy above can't do it:
 
-The Home screen offers five visual themes: **Classic** (the original look and
-names), **Ancient**, **Medieval**, **WWII**, and **Modern**. Each era gives the
-five ships period-appropriate display names (e.g. Quinquereme, Carrack,
-Supercarrier), its own palette and system-font headings, and self-hosted
-stock ship illustrations on the boards (with built-in SVG silhouettes, then
-plain cells, as fallbacks; credited in [ATTRIBUTION.md](ATTRIBUTION.md)).
-Ship ids, lengths, rules and AI are
-identical in every theme — themes are cosmetic. A theme is chosen once on the
-Home screen, lasts through the whole match and rematch, and is never saved
-between visits (the picker always reopens on Classic).
-
-## Confirmed Design Decisions
-
-These were decided during planning and are treated as fixed for v1:
-
-| # | Decision | Choice |
-|---|---|---|
-| 1 | Extra turn on hit? | **No by default** — turn passes after every shot (classic rules). (Opt-in extra-shot toggle for Classic only; Salvo overrides it.) |
-| 2 | Touching ships allowed? | **Yes** — ships may be adjacent, including diagonally |
-| 3 | Fleet | **Classic 5 ships by default** — Carrier 5, Battleship 4, Cruiser 3, Submarine 3, Destroyer 2. (Opt-in quick fleet: Battleship 4, Cruiser 3, Destroyer 2.) |
-| 4 | Hard AI in v1? | **Yes** — probability-density AI included in v1 |
-| 5 | Player names | **Free text** — entered by players (local 2P); sensible defaults if blank |
-
-Full rules: [docs/GAME_RULES.md](docs/GAME_RULES.md)
-
-## Tech Stack
-
-| Layer | Choice |
-|---|---|
-| Frontend | React + Vite + TypeScript |
-| Styling | Plain CSS (minimal, no framework) |
-| State | `useReducer` + Context; settings and a versioned resume snapshot persist in `localStorage` (theme never persists) |
-| Backend / database | Socket.IO authoritative room server (`server.mjs` + `dist-server/` room service, `npm run serve`, loopback/LAN); no database — rooms are in-memory |
-| Tests | Vitest + Testing Library (unit/component, room-service and Socket.IO integration), Playwright (end-to-end, incl. two-client online and offline/PWA specs) |
-| Deploy | Static build (`dist/`) to any static host = offline modes only; `npm run serve` = online-capable local server |
-
-Rationale and alternatives considered: [docs/TECH_STACK.md](docs/TECH_STACK.md)
-
-## Documentation
-
-- [Product & Technical Plan](docs/PLAN.md) — features, screens, architecture, delivery steps
-- [Game Rules](docs/GAME_RULES.md) — normative ruleset for v1
-- [Sprint Plan](docs/SPRINT.md) — sprints, backlog, acceptance criteria
-- [Tech Stack & Decisions](docs/TECH_STACK.md) — stack rationale (ADRs), project structure, online architecture
-- [Ship illustration credits](ATTRIBUTION.md) — stock artwork sources and licences
-
-## Project Structure
-
-```text
-Battleship/
-  README.md
-  ATTRIBUTION.md
-  docs/
-    PLAN.md
-    GAME_RULES.md
-    SPRINT.md
-    TECH_STACK.md
-  index.html
-  package.json          (scripts: dev / build / build:server / serve / test / test:e2e / typecheck)
-  server.mjs            static server + Socket.IO online rooms (npm run serve)
-  tsconfig.server.json  shared-core server build -> dist-server/
-  public/               PWA manifest, service worker, icons
-  scripts/              build helpers
-  src/
-    game/               pure rules engine (no React) + types + turn rules
-    ai/                 Easy / Medium / Hard shot selection
-    assets/ships/       self-hosted ship illustrations
-    audio/              synthesized Web Audio sound cues
-    components/         Board, ShipSilhouette, FleetPanel, screens
-    online/             Socket.IO protocol types + lazy client
-    server/             authoritative room service (server-side only)
-    state/              useReducer game state + resume snapshot
-    themes/             era themes, ship-name mapping, palettes
-    App.tsx
-  tests/
-    unit/               engine + AI + room/socket/resume/sound tests (Vitest)
-    e2e/                full-game, online two-client, offline/PWA tests (Playwright)
+```bash
+npm run serve   # builds the app + server code, then serves on http://127.0.0.1:4173
 ```
 
-## Running the Game
+The host picks the rule toggles (Salvo / quick fleet / extra shot) when
+creating the room; the guest can't change them. Each player keeps their
+own era theme, since that's just how their screen looks.
+
+The server is the referee: both fleets live on it, and it only ever sends
+each player their own board plus what they've already shot at. If someone
+disconnects mid-game, the server holds their seat for 10 minutes in case
+they reload or reconnect; after that it's a forfeit. Rooms are kept in
+memory only, so restarting the server ends any games in progress.
+
+`HOST` and `PORT` environment variables change where the server binds
+(default `127.0.0.1:4173`; set `HOST=0.0.0.0` to reach it from other
+devices on your network).
+
+It's also a PWA: install it from a production build and it keeps working
+offline (vs-computer, local 2-player, and resumed games). Online play
+obviously still needs the server reachable.
+
+## Running it
 
 ```bash
 npm install
-npm run dev        # local development (Vite; offline modes only)
-npm test           # unit/component/room/socket tests (Vitest)
-npm run test:e2e   # end-to-end tests (Playwright; needs `npx playwright install chromium` once)
-npm run typecheck  # strict TypeScript check
-npm run build      # production build to dist/ (deploy dist/ to any static host)
-npm run build:server # shared engine + room service to dist-server/ (part of serve)
-npm run serve      # build + build:server + local server — enables Home server-shutdown AND online play
-npm run preview    # serve dist/ statically (no online play)
+npm run dev          # Vite dev server — offline modes only
+npm run serve        # production build + local server (online play, Stop & exit shutdown button)
+npm run preview      # serve the build statically, no online play
 ```
 
-Online play is only available when the game is served by the Node server
-(`npm run serve`; set `HOST` to bind LAN, `PORT` defaults to 4173) — GitHub
-Pages and other static hosting offer vs-AI/local/resume only. The PWA is
-installable from a production build and its offline shell keeps vs-AI,
-local and resumed games playable without a network.
+```bash
+npm test             # Vitest unit/component tests
+npm run test:e2e     # Playwright end-to-end (one-off: npx playwright install chromium)
+npm run typecheck    # tsc --noEmit
+npm run build        # client -> dist/
+npm run build:server # shared engine + room service -> dist-server/ (npm run serve does this for you)
+```
 
-Ship illustration credits: see ATTRIBUTION.md and the in-app footer Image credits dialog.
+## How it's put together
 
-## Roadmap Summary
+React + Vite + TypeScript, plain CSS (no component library). Game state
+is a `useReducer` in `src/state/gameState.ts`; settings and the resume
+snapshot go to `localStorage`, everything else is in memory. The rules
+engine in `src/game/` has no React in it, which is what lets the same code
+run on the server for online games (`src/server/rooms.ts`, compiled to
+`dist-server/` by `build:server`). The client only loads Socket.IO when
+you actually pick online play, so the offline bundle stays lean.
 
-| Sprint | Goal | Status |
-|---|---|---|
-| 0 | Planning & documentation | ✅ Done |
-| 1 | Pure game engine + unit tests | ✅ Done |
-| 2 | Placement UI + playable vs AI (Easy) | ✅ Done |
-| 3 | Local 2-player, names, privacy screen, Medium AI | ✅ Done |
-| 4 | Hard AI, stats, event log, polish | ✅ Done |
-| 5 | Hardening: e2e tests, accessibility, responsive, deploy | ✅ Done |
-| Post-v1 | Era themes + stock ship artwork, Salvo mode, shot-history panel, Stop & Exit/local server | ✅ Done |
-| Post-v1 | Online multiplayer (Socket.IO rooms, seat-token rejoin, 10-min grace), offline resume, quick fleet, extra-shot-on-hit, synthesized sounds, PWA install/offline | ✅ Done |
+Ships in the non-Classic themes use stock illustrations, self-hosted
+under `src/assets/ships/` — sources and licences are in
+[ATTRIBUTION.md](ATTRIBUTION.md) (there's also a credits button in the
+app footer). SVG silhouettes and plain cells are the fallbacks when a
+picture is missing.
 
-Explicitly deferred: accounts/leaderboards/chat and public backend hosting
-(local/LAN server for now). See [docs/SPRINT.md](docs/SPRINT.md) for tasks
-and acceptance criteria.
+```text
+src/
+  game/        rules engine, placement, turn rules (shared client + server)
+  ai/          Easy / Medium / Hard shot selection
+  server/      room service — runs only on the server
+  online/      socket protocol types + client wrapper
+  state/       reducer, settings, resume snapshot
+  components/  boards, panels, screens
+  themes/      era names, colours, artwork lookup
+  audio/       synthesized sound cues
+  assets/ships/  ship illustrations
+server.mjs     static file server + Socket.IO rooms + guarded shutdown endpoint
+public/        PWA manifest, service worker, icons
+tests/         unit/ (Vitest) and e2e/ (Playwright)
+docs/          longer write-ups, see below
+```
+
+## Docs
+
+- [docs/PLAN.md](docs/PLAN.md) — the original plan: modes, screens, how
+  the pieces fit together, delivery steps.
+- [docs/GAME_RULES.md](docs/GAME_RULES.md) — the ruleset, including the
+  variants.
+- [docs/SPRINT.md](docs/SPRINT.md) — sprint breakdown, backlog, and what
+  "done" meant for each one.
+- [docs/TECH_STACK.md](docs/TECH_STACK.md) — why this stack, and how the
+  online server is wired up.
+- [ATTRIBUTION.md](ATTRIBUTION.md) — where the ship pictures came from.
+
+## Where things stand
+
+Sprints 0–5 (engine, placement, vs-AI on all difficulties, local
+2-player, tests, responsive/a11y pass, deploy) are done, along with the
+later additions listed at the top: era themes, Salvo, Stop & Exit (with
+the server shutdown button when running under `npm run serve`), online
+rooms, resume, quick fleet, extra shot, sounds, and PWA support.
+
+Not done, on purpose for now: accounts, leaderboards, and chat, and
+hosting the online server anywhere public. The server code is portable
+if that ever happens, but there's no database or account system to wire
+it to. See the backlog in [docs/SPRINT.md](docs/SPRINT.md).
